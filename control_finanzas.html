@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Finanzas Personales - Suite Profesional</title>
+    <!-- Chart.js Library para los gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- VARIABLES DE COLOR Y ESTILOS GLOBALES --- */
+        :root {
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --gray-color: #6c757d;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 8px rgba(0,0,0,0.1);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --bg-color: #fff;
+            --text-color: #212529;
+            --card-bg-color: #fff;
+            --modal-bg-color: #fff;
+        }
+
+        /* --- ESTILOS PARA MODO OSCURO --- */
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg-color: #1e1e1e;
+            --modal-bg-color: #2c2c2c;
+            --light-color: #2c2c2c;
+            --border-color: #444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* --- ESTILOS DE LA VISTA DE LOGIN --- */
+        #login-view {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+        }
+
+        .login-form-container {
+            background: var(--modal-bg-color);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .login-form-container h1 {
+            margin-bottom: 2rem;
+            color: var(--text-color);
+        }
+
+        .login-form-container .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .login-form-container .btn {
+            width: 100%;
+        }
+
+        #login-error {
+            color: var(--danger-color);
+            margin-top: 1rem;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* --- ESTILOS DE LA APLICACIÓN PRINCIPAL --- */
+        #app-container {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .summary div {
+            text-align: center;
+        }
+
+        .summary span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .summary .balance span {
+            color: var(--success-color);
+        }
+        .summary .balance.negative span {
+            color: var(--danger-color);
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header-controls .btn-icon {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .header-controls .btn-icon:hover {
+            transform: scale(1.1);
+            color: var(--primary-color);
+        }
+        
+        .header-controls .btn-text {
+            background-color: transparent;
+            color: white;
+            border: 1px solid white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .header-controls .btn-text:hover {
+            background-color: white;
+            color: var(--dark-color);
+        }
+
+        #logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #logout-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* --- NAVEGACIÓN POR PESTAÑAS --- */
+        .tabs {
+            display: flex;
+            background-color: var(--card-bg-color);
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            align-items: center;
+        }
+
+        .tab-button {
+            padding: 1rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            white-space: nowrap;
+            color: var(--text-color);
+        }
+
+        .tab-button:hover {
+            background-color: var(--light-color);
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: -2px;
+        }
+        
+        /* Estilo para el nuevo menú desplegable */
+        .nav-dropdown {
+            padding: 1rem;
+            margin: 0 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        .nav-dropdown:hover, .nav-dropdown:focus {
+            background-color: var(--light-color);
+            border-color: var(--primary-color);
+        }
+
+        /* --- CONTENIDO DE LAS VISTAS --- */
+        .view {
+            display: none;
+            background-color: var(--card-bg-color);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- FORMULARIO --- */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* --- BOTONES --- */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color 0.3s, transform 0.1s, box-shadow 0.3s;
+        }
+        .btn:active {
+            transform: scale(0.98);
+        }
+        .btn:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: #0056b3; }
+
+        .btn-secondary { background-color: var(--gray-color); color: white; }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: #218838; }
+        
+        .btn-danger { background-color: var(--danger-color); color: white; padding: 0.4rem 0.8rem; font-size: 0.9rem; }
+        .btn-danger:hover { background-color: #c82333; }
+        
+        .btn-info { background-color: var(--info-color); color: white; }
+        .btn-info:hover { background-color: #138496; }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* --- MODALES --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: var(--modal-bg-color);
+            color: var(--text-color);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+        .close-btn:hover { color: var(--text-color); }
+
+        /* --- TARJETAS DE RESUMEN Y LISTAS --- */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .summary-card {
+            background-color: var(--light-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 5px solid var(--info-color);
+        }
+        .summary-card h3 { font-size: 0.9rem; color: var(--gray-color); margin-bottom: 0.5rem; }
+        .summary-card p { font-size: 1.8rem; font-weight: bold; margin: 0; }
+
+        .item-list {
+            list-style: none;
+        }
+        .item-list li {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+        .item-list li:hover {
+            box-shadow: var(--shadow);
+            transform: translateY(-3px);
+        }
+        .item-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-color);
+        }
+        .item-info p {
+            margin: 0.2rem 0;
+            font-size: 0.9rem;
+            color: var(--gray-color);
+        }
+        .item-actions .btn-group {
+            flex-direction: column;
+        }
+
+        /* --- BARRA DE PROGRESO (PARA METAS) --- */
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: var(--success-color);
+            border-radius: 4px;
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            font-size: 0.8rem;
+            transition: width 0.5s ease;
+        }
+
+        /* --- CALENDARIO --- */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .calendar-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .calendar-grid th, .calendar-grid td {
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            text-align: center;
+            vertical-align: top;
+            height: 80px;
+            width: 14.28%;
+        }
+        .calendar-grid th {
+            background-color: var(--dark-color);
+            color: white;
+            font-weight: bold;
+        }
+        .calendar-grid .other-month {
+            background-color: var(--light-color);
+            color: var(--gray-color);
+        }
+        .calendar-grid .today {
+            background-color: #e7f3ff;
+            font-weight: bold;
+        }
+        .calendar-grid .has-payment {
+            background-color: #fff3cd;
+            position: relative;
+        }
+        .payment-indicator {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 10px;
+            height: 10px;
+            background-color: var(--warning-color);
+            border-radius: 50%;
+        }
+        .payment-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--dark-color);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            white-space: nowrap;
+            font-size: 0.8rem;
+            z-index: 10;
+            display: none;
+        }
+        .has-payment:hover .payment-tooltip {
+            display: block;
+        }
+
+        /* --- BUSCADOR --- */
+        .search-container {
+            margin-bottom: 1rem;
+        }
+        .search-container input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        /* --- FILTROS --- */
+        .filters {
+            background-color: var(--light-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        /* --- TABLA DE TRANSACCIONES --- */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        thead th {
+            background-color: var(--light-color);
+            font-weight: 600;
+        }
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+        tbody tr:hover {
+            background-color: var(--light-color);
+        }
+        .income { color: var(--success-color); font-weight: bold; }
+        .expense { color: var(--danger-color); font-weight: bold; }
+
+        /* --- REPORTE --- */
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .report-header select {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .report-summary-card {
+            background-color: var(--light-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 5px solid;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .report-summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        .report-summary-card.income { border-left-color: var(--success-color); }
+        .report-summary-card.expense { border-left-color: var(--danger-color); }
+        .report-summary-card.balance { border-left-color: var(--primary-color); }
+        .report-summary-card h3 { font-size: 0.9rem; color: var(--gray-color); margin-bottom: 0.5rem; }
+        .report-summary-card p { font-size: 1.8rem; font-weight: bold; margin: 0; }
+        .report-details h3 { margin-bottom: 1rem; }
+        .report-details ul { list-style: none; }
+        .report-details li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .budget-info { font-size: 0.9em; color: var(--gray-color); }
+        .budget-status { font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .budget-status.ok { background-color: #d4edda; color: #155724; }
+        .budget-status.warning { background-color: #fff3cd; color: #856404; }
+        .budget-status.danger { background-color: #f8d7da; color: #721c24; }
+        .budget-alert {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            animation: shake 0.5s;
+        }
+
+        /* --- CONFIGURACIÓN --- */
+        .settings-group {
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+        .settings-group h3 {
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+        .exchange-rate-list {
+            list-style: none;
+        }
+        .exchange-rate-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+        }
+        .theme-switch-wrapper label {
+            margin-right: 1rem;
+        }
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* --- ANIMACIONES KEYFRAMES --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* --- DISEÑO RESPONSIVO --- */
+        @media (max-width: 768px) {
+            .form-row, .filters { grid-template-columns: 1fr; }
+            .summary { flex-direction: column; gap: 1rem; }
+            .report-header, .table-controls { flex-direction: column; align-items: stretch; }
+            table { font-size: 0.9rem; }
+            th, td { padding: 0.5rem; }
+            .btn-group { flex-direction: column; }
+            .item-list li { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .calendar-grid th, .calendar-grid td { height: 60px; font-size: 0.8rem; }
+            .header-controls { flex-direction: column; gap: 0.5rem; }
+            .tabs { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VISTA DE LOGIN -->
+    <div id="login-view">
+        <div class="login-form-container">
+            <h1>Mi Control de Finanzas</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+                <div id="login-error">Usuario o contraseña incorrectos.</div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+    <div id="app-container">
+        <header>
+            <div class="container">
+                <h1>Mi Control de Finanzas</h1>
+                <div class="summary">
+                    <div class="income-summary">
+                        Ingresos
+                        <span id="total-income">RD$0.00</span>
+                    </div>
+                    <div class="expense-summary">
+                        Gastos
+                        <span id="total-expense">RD$0.00</span>
+                    </div>
+                    <div class="balance" id="balance-summary">
+                        Balance
+                        <span id="total-balance">RD$0.00</span>
+                    </div>
+                    <div class="net-worth-summary">
+                        Patrimonio Neto
+                        <span id="net-worth">RD$0.00</span>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button class="btn-icon" id="header-calendar-btn" title="Calendario">📅</button>
+                    <button class="btn-text" id="header-settings-btn">Configuración</button>
+                    <button id="logout-btn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <nav class="tabs">
+                <button class="tab-button active" data-view="vista-formulario">Añadir Movimiento</button>
+                <button class="tab-button" data-view="vista-listado">Listado</button>
+                <button class="tab-button" data-view="vista-prestamos">Préstamos</button>
+                <button class="tab-button" data-view="vista-tarjetas">Tarjetas</button>
+                
+                <!-- Nuevo Menú Desplegable -->
+                <select class="nav-dropdown" id="reports-dropdown">
+                    <option value="" disabled selected>Reportes y Análisis</option>
+                    <option value="vista-reporte">Reporte Mensual</option>
+                    <option value="vista-presupuestos">Presupuestos</option>
+                    <option value="vista-metas">Metas de Ahorro</option>
+                    <option value="vista-activos">Activos / Pasivos</option>
+                    <option value="vista-analisis">Análisis</option>
+                </select>
+            </nav>
+
+            <!-- Vista 1: Formulario para añadir/editar transacción -->
+            <section id="vista-formulario" class="view active">
+                <h2 id="form-title">Añadir Nuevo Movimiento</h2>
+                <form id="transaction-form">
+                    <input type="hidden" id="editing-id">
+                    <div class="form-group">
+                        <label for="type">Tipo</label>
+                        <select id="type" required>
+                            <option value="expense">Gasto</option>
+                            <option value="income">Ingreso</option>
+                            <option value="transfer">Transferencia (a Meta)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Descripción</label>
+                        <input type="text" id="description" placeholder="Ej: Supermercado, Nómina" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="amount">Cantidad</label>
+                            <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="currency">Moneda</label>
+                            <select id="currency" required>
+                                <option value="DOP">RD$ (Peso Dominicano)</option>
+                                <option value="USD">$ (Dólar Americano)</option>
+                                <option value="EUR">€ (Euro)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Fecha</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Categoría</label>
+                            <select id="category" required>
+                                <optgroup label="Gastos">
+                                    <option value="Comida">Comida y Supermercado</option>
+                                    <option value="Transporte">Transporte</option>
+                                    <option value="Facturas">Facturas y Servicios</option>
+                                    <option value="Ocio">Ocio y Entretenimiento</option>
+                                    <option value="Salud">Salud</option>
+                                    <option value="Compras">Compras y Ropa</option>
+                                    <option value="Educación">Educación</option>
+                                    <option value="Otros Gastos">Otros Gastos</option>
+                                </optgroup>
+                                <optgroup label="Ingresos">
+                                    <option value="Nómina">Nómina</option>
+                                    <option value="Freelance">Trabajo Freelance</option>
+                                    <option value="Inversiones">Inversiones</option>
+                                    <option value="Otros Ingresos">Otros Ingresos</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="account">Cuenta / Tarjeta</label>
+                            <select id="account" required>
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Cuenta Principal">Cuenta Principal</option>
+                                <option value="Cuenta Ahorro">Cuenta Ahorro</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="goal-group" style="display:none;">
+                            <label for="savings-goal">Meta de Ahorro</label>
+                            <select id="savings-goal">
+                                <option value="">Selecciona una meta...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary" id="submit-btn">Añadir Movimiento</button>
+                        <button type="button" class="btn btn-secondary" id="cancel-edit-btn" style="display:none;">Cancelar Edición</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Vista 2: Listado de todas las transacciones con filtros y búsqueda -->
+            <section id="vista-listado" class="view">
+                <div class="table-controls">
+                    <h2>Listado de Movimientos</h2>
+                    <div class="btn-group">
+                        <button class="btn btn-info" id="import-csv-btn">Importar CSV</button>
+                        <button class="btn btn-success" id="export-csv-btn">Exportar a CSV</button>
+                    </div>
+                </div>
+                
+                <div class="search-container">
+                    <input type="search" id="search-input" placeholder="Buscar por descripción...">
+                </div>
+
+                <div class="filters">
+                    <div class="form-group">
+                        <label for="filter-start-date">Fecha Inicio</label>
+                        <input type="date" id="filter-start-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-end-date">Fecha Fin</label>
+                        <input type="date" id="filter-end-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-account">Cuenta</label>
+                        <select id="filter-account">
+                            <option value="">Todas</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Cuenta Principal">Cuenta Principal</option>
+                            <option value="Cuenta Ahorro">Cuenta Ahorro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-category">Categoría</label>
+                        <select id="filter-category">
+                            <option value="">Todas</option>
+                            <option value="Comida">Comida</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Facturas">Facturas</option>
+                            <option value="Ocio">Ocio</option>
+                            <option value="Salud">Salud</option>
+                            <option value="Compras">Compras</option>
+                            <option value="Educación">Educación</option>
+                            <option value="Otros Gastos">Otros Gastos</option>
+                            <option value="Nómina">Nómina</option>
+                            <option value="Freelance">Freelance</option>
+                            <option value="Inversiones">Inversiones</option>
+                            <option value="Otros Ingresos">Otros Ingresos</option>
+                        </select>
+                    </div>
+                     <div class="btn-group">
+                        <button class="btn btn-primary" id="apply-filters-btn">Aplicar</button>
+                        <button class="btn btn-secondary" id="clear-filters-btn">Limpiar</button>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Descripción</th>
+                            <th>Categoría</th>
+                            <th>Cuenta</th>
+                            <th>Cantidad</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-list">
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Vista 3: Reporte Mensual -->
+            <section id="vista-reporte" class="view">
+                <div class="report-header">
+                    <h2>Reporte Mensual</h2>
+                    <div>
+                        <select id="report-month">
+                            <option value="0">Enero</option>
+                            <option value="1">Febrero</option>
+                            <option value="2">Marzo</option>
+                            <option value="3">Abril</option>
+                            <option value="4">Mayo</option>
+                            <option value="5">Junio</option>
+                            <option value="6">Julio</option>
+                            <option value="7">Agosto</option>
+                            <option value="8">Septiembre</option>
+                            <option value="9">Octubre</option>
+                            <option value="10">Noviembre</option>
+                            <option value="11">Diciembre</option>
+                        </select>
+                        <select id="report-year">
+                        </select>
+                    </div>
+                </div>
+                <div id="budget-alert-container"></div>
+
+                <div class="report-summary">
+                    <div class="report-summary-card income">
+                        <h3>Total Ingresos</h3>
+                        <p id="report-total-income">RD$0.00</p>
+                    </div>
+                    <div class="report-summary-card expense">
+                        <h3>Total Gastos</h3>
+                        <p id="report-total-expense">RD$0.00</p>
+                    </div>
+                    <div class="report-summary-card balance">
+                        <h3>Balance del Mes</h3>
+                        <p id="report-total-balance">RD$0.00</p>
+                    </div>
+                </div>
+
+                <div class="report-details">
+                    <h3>Desglose de Gastos por Categoría</h3>
+                    <ul id="report-category-breakdown">
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Vista 4: Gestión de Presupuestos -->
+            <section id="vista-presupuestos" class="view">
+                <h2>Gestionar Presupuestos Mensuales</h2>
+                <p>Define un límite de gasto para cada categoría. El sistema te alertará en el reporte mensual si te acercas o superas el límite.</p>
+                <ul class="budget-list" id="budget-list">
+                </ul>
+                <button class="btn btn-primary" id="save-budgets-btn">Guardar Presupuestos</button>
+            </section>
+
+            <!-- Vista 5: Módulo de Préstamos -->
+            <section id="vista-prestamos" class="view">
+                <div class="table-controls">
+                    <h2>Mis Préstamos</h2>
+                    <button class="btn btn-primary" id="add-loan-btn">Añadir Nuevo Préstamo</button>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h3>Total Deuda</h3>
+                        <p id="total-debt">RD$0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Pago Mensual Total</h3>
+                        <p id="total-monthly-payment">RD$0.00</p>
+                    </div>
+                </div>
+
+                <ul class="item-list" id="loan-list">
+                    <p>No tienes préstamos registrados. ¡Añade uno para empezar!</p>
+                </ul>
+            </section>
+
+            <!-- Vista 6: Módulo de Administración de Tarjetas -->
+            <section id="vista-tarjetas" class="view">
+                <div class="table-controls">
+                    <h2>Mis Tarjetas</h2>
+                    <button class="btn btn-primary" id="add-card-btn">Añadir Nueva Tarjeta</button>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h3>Límite de Crédito Total</h3>
+                        <p id="total-credit-limit">RD$0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Crédito Disponible</h3>
+                        <p id="total-available-credit">RD$0.00</p>
+                    </div>
+                </div>
+
+                <ul class="item-list" id="card-list">
+                    <p>No tienes tarjetas registradas. ¡Añade una para empezar!</p>
+                </ul>
+            </section>
+
+            <!-- Vista 7: Módulo de Metas de Ahorro -->
+            <section id="vista-metas" class="view">
+                <div class="table-controls">
+                    <h2>Metas de Ahorro</h2>
+                    <button class="btn btn-primary" id="add-goal-btn">Añadir Nueva Meta</button>
+                </div>
+                <ul class="item-list" id="goal-list">
+                    <p>No tienes metas de ahorro. ¡Añade una para empezar!</p>
+                </ul>
+            </section>
+
+            <!-- Vista 8: Módulo de Activos y Pasivos -->
+            <section id="vista-activos" class="view">
+                <div class="table-controls">
+                    <h2>Activos y Pasivos</h2>
+                    <button class="btn btn-primary" id="add-asset-btn">Añadir Activo / Pasivo</button>
+                </div>
+                <h3>Activos</h3>
+                <ul class="item-list" id="asset-list">
+                    <p>No tienes activos registrados.</p>
+                </ul>
+                <h3 style="margin-top: 2rem;">Pasivos</h3>
+                <ul class="item-list" id="liability-list">
+                    <p>No tienes pasivos registrados.</p>
+                </ul>
+            </section>
+
+            <!-- Vista 9: Módulo de Calendario -->
+            <section id="vista-calendario" class="view">
+                <div class="calendar-header">
+                    <button class="btn btn-secondary" id="prev-month-btn">&lt;</button>
+                    <h2 id="calendar-current-month">Mes Año</h2>
+                    <button class="btn btn-secondary" id="next-month-btn">&gt;</button>
+                </div>
+                <table class="calendar-grid">
+                    <thead>
+                        <tr>
+                            <th>Dom</th>
+                            <th>Lun</th>
+                            <th>Mar</th>
+                            <th>Mié</th>
+                            <th>Jue</th>
+                            <th>Vie</th>
+                            <th>Sáb</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calendar-days">
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Vista 10: Configuración -->
+            <section id="vista-configuracion" class="view">
+                <h2>Configuración</h2>
+                
+                <div class="settings-group">
+                    <h3>Preferencias</h3>
+                    <div class="theme-switch-wrapper">
+                        <label for="theme-switch">Modo Oscuro</label>
+                        <label class="theme-switch">
+                            <input type="checkbox" id="theme-switch">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="base-currency-select">Moneda Base</label>
+                        <select id="base-currency-select">
+                            <option value="DOP">RD$ (Peso Dominicano)</option>
+                            <option value="USD">$ (Dólar Americano)</option>
+                            <option value="EUR">€ (Euro)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3>Tasas de Cambio</h3>
+                    <p>Define las tasas de cambio respecto a tu moneda base.</p>
+                    <ul class="exchange-rate-list" id="exchange-rate-list">
+                        <!-- Las tasas se renderizarán aquí -->
+                    </ul>
+                    <button class="btn btn-primary" id="save-exchange-rates-btn">Guardar Tasas</button>
+                </div>
+            </section>
+
+            <!-- Vista 11: Análisis con Gráficos -->
+            <section id="vista-analisis" class="view">
+                <h2>Análisis de Finanzas</h2>
+                
+                <div class="chart-controls">
+                    <label for="chart-month">Mes y Año:</label>
+                    <select id="chart-month">
+                        <option value="0">Enero</option>
+                        <option value="1">Febrero</option>
+                        <option value="2">Marzo</option>
+                        <option value="3">Abril</option>
+                        <option value="4">Mayo</option>
+                        <option value="5">Junio</option>
+                        <option value="6">Julio</option>
+                        <option value="7">Agosto</option>
+                        <option value="8">Septiembre</option>
+                        <option value="9">Octubre</option>
+                        <option value="10">Noviembre</option>
+                        <option value="11">Diciembre</option>
+                    </select>
+                    <select id="chart-year">
+                    </select>
+                </div>
+
+                <div class="chart-container" style="height: 400px; margin-top: 2rem;">
+                    <canvas id="expense-pie-chart"></canvas>
+                </div>
+                
+                <div class="chart-container" style="height: 400px; margin-top: 2rem;">
+                    <canvas id="income-expense-bar-chart"></canvas>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modales -->
+    <div id="add-loan-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('add-loan-modal')">&times;</span>
+            <h2>Añadir Nuevo Préstamo</h2>
+            <form id="loan-form">
+                <div class="form-group"><label for="loan-name">Nombre del Préstamo</label><input type="text" id="loan-name" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="loan-amount">Monto Inicial (RD$)</label><input type="number" id="loan-amount" step="0.01" min="0.01" required></div>
+                    <div class="form-group"><label for="loan-rate">Tasa de Interés Anual (%)</label><input type="number" id="loan-rate" step="0.01" min="0" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="loan-term">Plazo (Meses)</label><input type="number" id="loan-term" min="1" required></div>
+                    <div class="form-group"><label for="loan-start-date">Fecha de Inicio</label><input type="date" id="loan-start-date" required></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Añadir Préstamo</button>
+            </form>
+        </div>
+    </div>
+    <div id="add-card-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('add-card-modal')">&times;</span>
+            <h2>Añadir Nueva Tarjeta</h2>
+            <form id="card-form">
+                <div class="form-group"><label for="card-name">Nombre de la Tarjeta</label><input type="text" id="card-name" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="card-bank">Banco</label><input type="text" id="card-bank" required></div>
+                    <div class="form-group"><label for="card-last4">Últimos 4 dígitos</label><input type="text" id="card-last4" maxlength="4" pattern="\d{4}" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="card-type">Tipo</label><select id="card-type" required><option value="Crédito">Crédito</option><option value="Débito">Débito</option></select></div>
+                    <div class="form-group"><label for="card-limit">Límite de Crédito (RD$)</label><input type="number" id="card-limit" step="0.01" min="0" placeholder="0.00"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Añadir Tarjeta</button>
+            </form>
+        </div>
+    </div>
+    <div id="add-goal-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('add-goal-modal')">&times;</span>
+            <h2>Añadir Nueva Meta de Ahorro</h2>
+            <form id="goal-form">
+                <div class="form-group"><label for="goal-name">Nombre de la Meta</label><input type="text" id="goal-name" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="goal-target">Monto Objetivo (RD$)</label><input type="number" id="goal-target" step="0.01" min="0.01" required></div>
+                    <div class="form-group"><label for="goal-deadline">Fecha Límite</label><input type="date" id="goal-deadline" required></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Añadir Meta</button>
+            </form>
+        </div>
+    </div>
+    <div id="add-asset-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('add-asset-modal')">&times;</span>
+            <h2>Añadir Activo / Pasivo</h2>
+            <form id="asset-form">
+                <div class="form-group"><label for="asset-name">Nombre</label><input type="text" id="asset-name" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="asset-type">Tipo</label><select id="asset-type" required><option value="asset">Activo</option><option value="liability">Pasivo</option></select></div>
+                    <div class="form-group"><label for="asset-value">Valor (RD$)</label><input type="number" id="asset-value" step="0.01" required></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Añadir</button>
+            </form>
+        </div>
+    </div>
+    <div id="import-csv-modal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close-btn" onclick="closeModal('import-csv-modal')">&times;</span>
+            <h2>Importar Transacciones desde CSV</h2>
+            <p>Sube un archivo CSV. El formato esperado es: <strong>Fecha, Descripción, Monto, Tipo</strong>.</p>
+            <div class="form-group"><label for="csv-file">Seleccionar Archivo</label><input type="file" id="csv-file" accept=".csv" required></div>
+            <button class="btn btn-primary" id="process-csv-btn">Procesar y Importar</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- CONFIGURACIÓN INICIAL ---
+            const KEYS = { TRANSACTIONS: 'finanzas_transactions', BUDGETS: 'finanzas_budgets', LOANS: 'finanzas_loans', CARDS: 'finanzas_cards', GOALS: 'finanzas_goals', ASSETS_LIABILITIES: 'finanzas_assets', SETTINGS: 'finanzas_settings' };
+            const VALID_USER = 'DALWIN1313';
+            const VALID_PASS = '123456';
+            const EXPENSE_CATEGORIES = ["Comida", "Transporte", "Facturas", "Ocio", "Salud", "Compras", "Educación", "Otros Gastos"];
+
+            // --- ESTADO GLOBAL DE LA APLICACIÓN ---
+            let state = {
+                transactions: [], budgets: {}, loans: [], cards: [], goals: [], assets: [], liabilities: [],
+                settings: { theme: 'light', baseCurrency: 'DOP', exchangeRates: { DOP: 1, USD: 0.018, EUR: 0.016 } },
+                currentFilters: {}, editingTransactionId: null, currentCalendarDate: new Date()
+            };
+            let expensePieChart = null, incomeExpenseBarChart = null;
+
+            // --- FUNCIONES AUXILIARES ---
+            const $ = (id) => document.getElementById(id);
+            const formatCurrency = (amount, currency = state.settings.baseCurrency) => {
+                const symbol = currency === 'DOP' ? 'RD$' : (currency === 'USD' ? '$' : '€');
+                return `${symbol}${amount.toFixed(2)}`;
+            };
+            const convertToBaseCurrency = (amount, fromCurrency) => {
+                if (fromCurrency === state.settings.baseCurrency) return amount;
+                const rate = state.settings.exchangeRates[fromCurrency];
+                return rate ? amount / rate : amount;
+            };
+            const switchView = (viewId) => {
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+                const targetButton = document.querySelector(`[data-view="${viewId}"]`);
+                if(targetButton) targetButton.classList.add('active');
+                const targetView = $(viewId);
+                if(targetView) { void targetView.offsetWidth; targetView.classList.add('active'); }
+                if (viewId === 'vista-reporte') generateReport();
+                if (viewId === 'vista-analisis') renderCharts();
+            };
+            const openModal = (modalId) => $(modalId).style.display = 'block';
+            const closeModal = (modalId) => $(modalId).style.display = 'none';
+            window.closeModal = closeModal;
+
+            // --- FUNCIONES DE DATOS (localStorage) ---
+            const loadData = () => {
+                state.transactions = JSON.parse(localStorage.getItem(KEYS.TRANSACTIONS) || '[]');
+                state.budgets = JSON.parse(localStorage.getItem(KEYS.BUDGETS) || '{}');
+                state.loans = JSON.parse(localStorage.getItem(KEYS.LOANS) || '[]');
+                state.cards = JSON.parse(localStorage.getItem(KEYS.CARDS) || '[]');
+                state.goals = JSON.parse(localStorage.getItem(KEYS.GOALS) || '[]');
+                const assetsLiabs = JSON.parse(localStorage.getItem(KEYS.ASSETS_LIABILITIES) || '[]');
+                state.assets = assetsLiabs.filter(a => a.type === 'asset');
+                state.liabilities = assetsLiabs.filter(a => a.type === 'liability');
+                const savedSettings = JSON.parse(localStorage.getItem(KEYS.SETTINGS) || '{}');
+                state.settings = { ...state.settings, ...savedSettings };
+            };
+            const saveData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+
+            // --- FUNCIONES DE UI ---
+            const updateSummary = () => {
+                const baseTransactions = state.transactions.map(t => ({ ...t, amount: convertToBaseCurrency(t.amount, t.currency || state.settings.baseCurrency) }));
+                const totalIncome = baseTransactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+                const totalExpense = baseTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+                const balance = totalIncome - totalExpense;
+                $('total-income').textContent = formatCurrency(totalIncome);
+                $('total-expense').textContent = formatCurrency(totalExpense);
+                $('total-balance').textContent = formatCurrency(balance);
+                $('balance-summary').classList.toggle('negative', balance < 0);
+                const totalAssets = state.assets.reduce((s, a) => s + a.value, 0);
+                const totalLiabilities = state.liabilities.reduce((s, l) => s + l.value, 0) + state.loans.reduce((s, l) => s + l.saldoActual, 0);
+                const netWorth = totalAssets - totalLiabilities + balance;
+                $('net-worth').textContent = formatCurrency(netWorth);
+            };
+            const renderTransactions = (transactionsToRender = null) => {
+                let transactions = transactionsToRender || state.transactions;
+                transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                const tbody = $('transaction-list');
+                tbody.innerHTML = '';
+                if (transactions.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No hay movimientos registrados.</td></tr>'; return; }
+                transactions.forEach(t => {
+                    const row = document.createElement('tr');
+                    const amountClass = t.type === 'income' ? 'income' : 'expense';
+                    const sign = t.type === 'income' ? '+' : '-';
+                    const displayAmount = formatCurrency(t.amount, t.currency);
+                    row.innerHTML = `<td>${new Date(t.date).toLocaleDateString('es-ES')}</td><td>${t.description}</td><td>${t.category}</td><td>${t.account}</td><td class="${amountClass}">${sign}${displayAmount}</td><td><div class="btn-group"><button class="btn btn-primary" onclick="populateFormForEdit(${t.id})" style="padding: 0.4rem 0.8rem; font-size: 0.9rem;">Editar</button><button class="btn btn-danger" onclick="deleteTransaction(${t.id})">Eliminar</button></div></td>`;
+                    tbody.appendChild(row);
+                });
+            };
+            const renderLoans = () => {
+                const list = $('loan-list'); list.innerHTML = '';
+                if (state.loans.length === 0) { list.innerHTML = '<p>No tienes préstamos registrados. ¡Añade uno para empezar!</p>'; return; }
+                let totalDebt = 0, totalPayment = 0;
+                state.loans.forEach(loan => {
+                    totalDebt += loan.saldoActual; totalPayment += loan.pagoMensual;
+                    const li = document.createElement('li');
+                    li.innerHTML = `<div class="item-info"><h4>${loan.nombre}</h4><p>Saldo Actual: <strong>${formatCurrency(loan.saldoActual)}</strong></p><p>Pago Mensual: <strong>${formatCurrency(loan.pagoMensual)}</strong></p></div><div class="item-actions"><div class="btn-group"><button class="btn btn-danger" onclick="deleteLoan(${loan.id})">Eliminar</button></div></div>`;
+                    list.appendChild(li);
+                });
+                $('total-debt').textContent = formatCurrency(totalDebt);
+                $('total-monthly-payment').textContent = formatCurrency(totalPayment);
+            };
+            const renderCards = () => {
+                const list = $('card-list'); list.innerHTML = '';
+                if (state.cards.length === 0) { list.innerHTML = '<p>No tienes tarjetas registradas. ¡Añade una para empezar!</p>'; return; }
+                let totalLimit = 0, totalAvailable = 0;
+                state.cards.forEach(card => {
+                    if (card.tipo === 'Crédito') { totalLimit += card.limiteCredito || 0; totalAvailable += (card.limiteCredito || 0) - (card.deudaActual || 0); }
+                    const li = document.createElement('li');
+                    li.innerHTML = `<div class="item-info"><h4>${card.nombre}</h4><p>${card.banco} - ****${card.ultimos4}</p><p>Tipo: ${card.tipo}</p></div><div class="item-actions"><div class="btn-group"><button class="btn btn-danger" onclick="deleteCard(${card.id})">Eliminar</button></div></div>`;
+                    list.appendChild(li);
+                });
+                $('total-credit-limit').textContent = formatCurrency(totalLimit);
+                $('total-available-credit').textContent = formatCurrency(totalAvailable);
+            };
+            const renderGoals = () => {
+                const list = $('goal-list'); list.innerHTML = '';
+                if (state.goals.length === 0) { list.innerHTML = '<p>No tienes metas de ahorro. ¡Añade una para empezar!</p>'; return; }
+                state.goals.forEach(goal => {
+                    const progress = goal.current / goal.target * 100;
+                    const li = document.createElement('li');
+                    li.innerHTML = `<div class="item-info"><h4>${goal.name}</h4><p>Objetivo: ${formatCurrency(goal.target)}</p><p>Progreso: ${formatCurrency(goal.current)} (${progress.toFixed(1)}%)</p><div class="progress-bar-container"><div class="progress-bar" style="width: ${progress}%">${progress.toFixed(1)}%</div></div></div><div class="item-actions"><div class="btn-group"><button class="btn btn-danger" onclick="deleteGoal(${goal.id})">Eliminar</button></div></div>`;
+                    list.appendChild(li);
+                });
+            };
+            const renderAssetsLiabilities = () => {
+                const assetList = $('asset-list'); assetList.innerHTML = '';
+                if (state.assets.length === 0) assetList.innerHTML = '<p>No tienes activos registrados.</p>';
+                else state.assets.forEach(a => { const li = document.createElement('li'); li.innerHTML = `<div class="item-info"><h4>${a.name}</h4><p>Valor: ${formatCurrency(a.value)}</p></div><div class="item-actions"><div class="btn-group"><button class="btn btn-danger" onclick="deleteAsset(${a.id})">Eliminar</button></div></div>`; assetList.appendChild(li); });
+                const liabilityList = $('liability-list'); liabilityList.innerHTML = '';
+                if (state.liabilities.length === 0) liabilityList.innerHTML = '<p>No tienes pasivos registrados.</p>';
+                else state.liabilities.forEach(l => { const li = document.createElement('li'); li.innerHTML = `<div class="item-info"><h4>${l.name}</h4><p>Valor: ${formatCurrency(l.value)}</p></div><div class="item-actions"><div class="btn-group"><button class="btn btn-danger" onclick="deleteLiability(${l.id})">Eliminar</button></div></div>`; liabilityList.appendChild(li); });
+            };
+            const renderCalendar = () => {
+                const year = state.currentCalendarDate.getFullYear();
+                const month = state.currentCalendarDate.getMonth();
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const today = new Date();
+                $('calendar-current-month').textContent = new Date(year, month).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+                const tbody = $('calendar-days'); tbody.innerHTML = '';
+                let date = 1;
+                for (let i = 0; i < 6; i++) {
+                    const row = document.createElement('tr');
+                    for (let j = 0; j < 7; j++) {
+                        const cell = document.createElement('td');
+                        if (i === 0 && j < firstDay) { cell.classList.add('other-month'); }
+                        else if (date > daysInMonth) { cell.classList.add('other-month'); }
+                        else {
+                            cell.textContent = date;
+                            if (year === today.getFullYear() && month === today.getMonth() && date === today.getDate()) { cell.classList.add('today'); }
+                            date++;
+                        }
+                        row.appendChild(cell);
+                    }
+                    tbody.appendChild(row);
+                    if (date > daysInMonth) break;
+                }
+            };
+            const renderSettings = () => {
+                $('theme-switch').checked = state.settings.theme === 'dark';
+                $('base-currency-select').value = state.settings.baseCurrency;
+                const list = $('exchange-rate-list'); list.innerHTML = '';
+                Object.keys(state.settings.exchangeRates).forEach(curr => {
+                    if (curr === state.settings.baseCurrency) return;
+                    const li = document.createElement('li');
+                    li.innerHTML = `<label>${curr}:</label><input type="number" id="rate-${curr}" step="0.001" value="${state.settings.exchangeRates[curr]}">`;
+                    list.appendChild(li);
+                });
+            };
+            const generateReport = () => {
+                const month = parseInt($('report-month').value);
+                const year = parseInt($('report-year').value);
+                const monthlyTransactions = state.transactions.filter(t => { const d = new Date(t.date); return d.getMonth() === month && d.getFullYear() === year; });
+                const totalIncome = monthlyTransactions.filter(t => t.type === 'income').reduce((s, t) => s + convertToBaseCurrency(t.amount, t.currency), 0);
+                const totalExpense = monthlyTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + convertToBaseCurrency(t.amount, t.currency), 0);
+                const balance = totalIncome - totalExpense;
+                $('report-total-income').textContent = formatCurrency(totalIncome);
+                $('report-total-expense').textContent = formatCurrency(totalExpense);
+                $('report-total-balance').textContent = formatCurrency(balance);
+                const expensesByCategory = {};
+                monthlyTransactions.filter(t => t.type === 'expense').forEach(t => { expensesByCategory[t.category] = (expensesByCategory[t.category] || 0) + convertToBaseCurrency(t.amount, t.currency); });
+                const breakdown = $('report-category-breakdown'); breakdown.innerHTML = '';
+                if (Object.keys(expensesByCategory).length === 0) { breakdown.innerHTML = '<li>No hubo gastos en este período.</li>'; return; }
+                Object.entries(expensesByCategory).sort((a, b) => b[1] - a[1]).forEach(([cat, amt]) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span>${cat}</span><span class="expense">-${formatCurrency(amt)}</span>`;
+                    breakdown.appendChild(li);
+                });
+            };
+            const renderCharts = () => {
+                const month = parseInt($('chart-month').value);
+                const year = parseInt($('chart-year').value);
+                const transactions = state.transactions;
+                const monthlyTransactions = transactions.filter(t => { const d = new Date(t.date); return d.getMonth() === month && d.getFullYear() === year; });
+                const expensesByCategory = {};
+                monthlyTransactions.filter(t => t.type === 'expense').forEach(t => { expensesByCategory[t.category] = (expensesByCategory[t.category] || 0) + convertToBaseCurrency(t.amount, t.currency); });
+                const pieCtx = $('expense-pie-chart').getContext('2d');
+                if (expensePieChart) expensePieChart.destroy();
+                expensePieChart = new Chart(pieCtx, { type: 'pie', data: { labels: Object.keys(expensesByCategory), datasets: [{ label: 'Gastos', data: Object.values(expensesByCategory), backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'], hoverOffset: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Distribución de Gastos' } } } });
+                const lastSixMonths = [], incomeData = [], expenseData = [];
+                for (let i = 5; i >= 0; i--) {
+                    const date = new Date(year, month - i, 1);
+                    lastSixMonths.push(date.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }));
+                    const monthTxs = transactions.filter(t => { const d = new Date(t.date); return d.getMonth() === date.getMonth() && d.getFullYear() === date.getFullYear(); });
+                    incomeData.push(monthTxs.filter(t => t.type === 'income').reduce((s, t) => s + convertToBaseCurrency(t.amount, t.currency), 0));
+                    expenseData.push(monthTxs.filter(t => t.type === 'expense').reduce((s, t) => s + convertToBaseCurrency(t.amount, t.currency), 0));
+                }
+                const barCtx = $('income-expense-bar-chart').getContext('2d');
+                if (incomeExpenseBarChart) incomeExpenseBarChart.destroy();
+                incomeExpenseBarChart = new Chart(barCtx, { type: 'bar', data: { labels: lastSixMonths, datasets: [{ label: 'Ingresos', data: incomeData, backgroundColor: 'rgba(40, 167, 69, 0.6)' }, { label: 'Gastos', data: expenseData, backgroundColor: 'rgba(220, 53, 69, 0.6)' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Ingresos vs. Gastos (Últimos 6 Meses)' } }, scales: { y: { beginAtZero: true, ticks: { callback: value => 'RD$' + value } } } } });
+            };
+            const applyTheme = (theme) => {
+                document.documentElement.setAttribute('data-theme', theme);
+                state.settings.theme = theme;
+                saveData(KEYS.SETTINGS, state.settings);
+            };
+
+            // --- FUNCIONES DE FORMULARIO Y MANEJO DE EVENTOS ---
+            const handleLogin = (e) => {
+                e.preventDefault();
+                const username = $('username').value;
+                const password = $('password').value;
+                if (username === VALID_USER && password === VALID_PASS) {
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    $('login-view').style.display = 'none';
+                    $('app-container').style.display = 'block';
+                    $('login-error').style.display = 'none';
+                } else {
+                    $('login-error').style.display = 'block';
+                }
+            };
+            const handleLogout = () => {
+                sessionStorage.removeItem('isLoggedIn');
+                $('app-container').style.display = 'none';
+                $('login-view').style.display = 'flex';
+                $('login-form').reset();
+                $('login-error').style.display = 'none';
+            };
+            const handleTransactionFormSubmit = (e) => {
+                e.preventDefault();
+                const transactionData = { type: $('type').value, description: $('description').value, amount: parseFloat($('amount').value), date: $('date').value, category: $('category').value, account: $('account').value, currency: $('currency').value };
+                let transactions = state.transactions;
+                if (state.editingTransactionId) {
+                    const index = transactions.findIndex(t => t.id === state.editingTransactionId);
+                    if (index !== -1) transactions[index] = { ...transactions[index], ...transactionData };
+                } else {
+                    transactions.push({ id: Date.now(), ...transactionData });
+                }
+                saveData(KEYS.TRANSACTIONS, transactions);
+                updateSummary(); renderTransactions(); resetForm();
+            };
+            const resetForm = () => {
+                $('transaction-form').reset();
+                $('date').valueAsDate = new Date();
+                state.editingTransactionId = null;
+                $('editing-id').value = '';
+                $('form-title').textContent = 'Añadir Nuevo Movimiento';
+                $('submit-btn').textContent = 'Añadir Movimiento';
+                $('cancel-edit-btn').style.display = 'none';
+            };
+            const populateFormForEdit = (id) => {
+                const transaction = state.transactions.find(t => t.id === id);
+                if (!transaction) return;
+                state.editingTransactionId = id; $('editing-id').value = id;
+                $('type').value = transaction.type; $('description').value = transaction.description; $('amount').value = transaction.amount;
+                $('date').value = transaction.date; $('category').value = transaction.category; $('account').value = transaction.account;
+                $('currency').value = transaction.currency || state.settings.baseCurrency;
+                $('form-title').textContent = 'Editar Movimiento'; $('submit-btn').textContent = 'Actualizar Movimiento';
+                $('cancel-edit-btn').style.display = 'inline-block';
+                switchView('vista-formulario');
+            };
+            const deleteTransaction = (id) => {
+                if (confirm('¿Estás seguro de que quieres eliminar este movimiento?')) {
+                    const transactions = state.transactions.filter(t => t.id !== id);
+                    saveData(KEYS.TRANSACTIONS, transactions);
+                    updateSummary(); renderTransactions();
+                }
+            };
+            const handleSearch = (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredTransactions = state.transactions.filter(t => t.description.toLowerCase().includes(searchTerm));
+                renderTransactions(filteredTransactions);
+            };
+            const handleExportCSV = () => {
+                let transactions = state.transactions;
+                transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                const headers = ['Fecha', 'Descripción', 'Categoría', 'Cuenta', 'Tipo', 'Cantidad'];
+                const csvContent = [headers.join(','), ...transactions.map(t => [new Date(t.date).toLocaleDateString('es-ES'), `"${t.description}"`, `"${t.category}"`, `"${t.account}"`, t.type === 'income' ? 'Ingreso' : 'Gasto', t.amount].join(','))].join('\n');
+                const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a'); const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url); link.setAttribute('download', `finanzas_${new Date().toISOString().split('T')[0]}.csv`);
+                link.style.visibility = 'hidden'; document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            };
+            const handleImportCSV = () => {
+                const fileInput = $('csv-file');
+                const file = fileInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const text = e.target.result;
+                    const lines = text.split('\n');
+                    const newTransactions = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const [date, description, amount, type] = lines[i].split(',');
+                        if (date && description && amount && type) {
+                            newTransactions.push({ id: Date.now() + i, date: date.trim(), description: description.trim().replace(/"/g, ''), amount: parseFloat(amount.trim()), type: type.trim().toLowerCase() === 'ingreso' ? 'income' : 'expense', category: 'Importado', account: 'Cuenta Importada', currency: state.settings.baseCurrency });
+                        }
+                    }
+                    state.transactions.push(...newTransactions);
+                    saveData(KEYS.TRANSACTIONS, state.transactions);
+                    updateSummary(); renderTransactions();
+                    closeModal('import-csv-modal');
+                    alert(`Se importaron ${newTransactions.length} transacciones.`);
+                };
+                reader.readAsText(file);
+            };
+            const handleLoanFormSubmit = (e) => {
+                e.preventDefault();
+                const montoInicial = parseFloat($('loan-amount').value);
+                const tasaAnual = parseFloat($('loan-rate').value);
+                const plazoMeses = parseInt($('loan-term').value);
+                const pagoMensual = montoInicial * (tasaAnual / 100 / 12 * Math.pow(1 + tasaAnual / 100 / 12, plazoMeses)) / (Math.pow(1 + tasaAnual / 100 / 12, plazoMeses) - 1);
+                const newLoan = { id: Date.now(), nombre: $('loan-name').value, montoInicial, tasaInteresAnual, plazoMeses, fechaInicio: $('loan-start-date').value, saldoActual: montoInicial, pagoMensual };
+                state.loans.push(newLoan);
+                saveData(KEYS.LOANS, state.loans);
+                renderLoans();
+                closeModal('add-loan-modal');
+                $('loan-form').reset();
+                alert('Préstamo añadido con éxito.');
+            };
+            const deleteLoan = (id) => {
+                if (confirm('¿Estás seguro?')) {
+                    const loans = state.loans.filter(l => l.id !== id);
+                    saveData(KEYS.LOANS, loans);
+                    renderLoans();
+                }
+            };
+            const handleCardFormSubmit = (e) => {
+                e.preventDefault();
+                const newCard = { id: Date.now(), nombre: $('card-name').value, banco: $('card-bank').value, ultimos4: $('card-last4').value, tipo: $('card-type').value, limiteCredito: parseFloat($('card-limit').value) || 0, deudaActual: 0 };
+                state.cards.push(newCard);
+                saveData(KEYS.CARDS, state.cards);
+                renderCards();
+                closeModal('add-card-modal');
+                $('card-form').reset();
+                alert('Tarjeta añadida con éxito.');
+            };
+            const deleteCard = (id) => {
+                if (confirm('¿Estás seguro?')) {
+                    const cards = state.cards.filter(c => c.id !== id);
+                    saveData(KEYS.CARDS, cards);
+                    renderCards();
+                }
+            };
+            const handleGoalFormSubmit = (e) => {
+                e.preventDefault();
+                const newGoal = { id: Date.now(), name: $('goal-name').value, target: parseFloat($('goal-target').value), deadline: $('goal-deadline').value, current: 0 };
+                state.goals.push(newGoal);
+                saveData(KEYS.GOALS, state.goals);
+                renderGoals();
+                closeModal('add-goal-modal');
+                $('goal-form').reset();
+                alert('Meta añadida con éxito.');
+            };
+            const deleteGoal = (id) => {
+                if (confirm('¿Estás seguro?')) {
+                    const goals = state.goals.filter(g => g.id !== id);
+                    saveData(KEYS.GOALS, goals);
+                    renderGoals();
+                }
+            };
+            const handleAssetFormSubmit = (e) => {
+                e.preventDefault();
+                const newItem = { id: Date.now(), name: $('asset-name').value, type: $('asset-type').value, value: parseFloat($('asset-value').value) };
+                if (newItem.type === 'asset') state.assets.push(newItem);
+                else state.liabilities.push(newItem);
+                saveData(KEYS.ASSETS_LIABILITIES, [...state.assets, ...state.liabilities]);
+                renderAssetsLiabilities();
+                closeModal('add-asset-modal');
+                $('asset-form').reset();
+                alert('Activo/Pasivo añadido con éxito.');
+            };
+            const deleteAsset = (id) => {
+                if (confirm('¿Estás seguro?')) {
+                    state.assets = state.assets.filter(a => a.id !== id);
+                    saveData(KEYS.ASSETS_LIABILITIES, [...state.assets, ...state.liabilities]);
+                    renderAssetsLiabilities();
+                }
+            };
+            const deleteLiability = (id) => {
+                if (confirm('¿Estás seguro?')) {
+                    state.liabilities = state.liabilities.filter(l => l.id !== id);
+                    saveData(KEYS.ASSETS_LIABILITIES, [...state.assets, ...state.liabilities]);
+                    renderAssetsLiabilities();
+                }
+            };
+            const handleSaveExchangeRates = () => {
+                Object.keys(state.settings.exchangeRates).forEach(curr => {
+                    if (curr === state.settings.baseCurrency) return;
+                    const input = $(`rate-${curr}`);
+                    if (input) state.settings.exchangeRates[curr] = parseFloat(input.value);
+                });
+                saveData(KEYS.SETTINGS, state.settings);
+                alert('Tasas de cambio guardadas.');
+            };
+
+            // --- FUNCIONES GLOBALES ---
+            window.populateFormForEdit = populateFormForEdit;
+            window.deleteTransaction = deleteTransaction;
+            window.deleteLoan = deleteLoan;
+            window.deleteCard = deleteCard;
+            window.deleteGoal = deleteGoal;
+            window.deleteAsset = deleteAsset;
+            window.deleteLiability = deleteLiability;
+
+            // --- INICIALIZACIÓN ---
+            const initializeApp = () => {
+                loadData();
+                if (sessionStorage.getItem('isLoggedIn') === 'true') {
+                    $('login-view').style.display = 'none';
+                    $('app-container').style.display = 'block';
+                }
+                $('date').valueAsDate = new Date();
+                const today = new Date();
+                $('report-month').value = today.getMonth();
+                $('chart-month').value = today.getMonth();
+                const currentYear = today.getFullYear();
+                for (let i = 0; i <= 5; i++) {
+                    const year = currentYear - i;
+                    [$('report-year'), $('chart-year')].forEach(select => {
+                        const option = document.createElement('option');
+                        option.value = year; option.textContent = year;
+                        select.appendChild(option);
+                    });
+                }
+                $('report-year').value = currentYear;
+                $('chart-year').value = currentYear;
+                applyTheme(state.settings.theme);
+                updateSummary();
+                renderTransactions();
+            };
+
+            // --- ASIGNACIÓN DE EVENTOS ---
+            $('login-form').addEventListener('submit', handleLogin);
+            $('logout-btn').addEventListener('click', handleLogout);
+            $('header-calendar-btn').addEventListener('click', () => switchView('vista-calendario'));
+            $('header-settings-btn').addEventListener('click', () => switchView('vista-configuracion'));
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', () => switchView(button.dataset.view));
+            });
+            // Event listener para el nuevo menú desplegable
+            $('reports-dropdown').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    switchView(e.target.value);
+                    // Resetear el dropdown a la opción por defecto para una mejor UX
+                    e.target.value = "";
+                }
+            });
+            $('transaction-form').addEventListener('submit', handleTransactionFormSubmit);
+            $('cancel-edit-btn').addEventListener('click', resetForm);
+            $('search-input').addEventListener('input', handleSearch);
+            $('export-csv-btn').addEventListener('click', handleExportCSV);
+            $('import-csv-btn').addEventListener('click', () => openModal('import-csv-modal'));
+            $('process-csv-btn').addEventListener('click', handleImportCSV);
+            $('add-loan-btn').addEventListener('click', () => openModal('add-loan-modal'));
+            $('loan-form').addEventListener('submit', handleLoanFormSubmit);
+            $('add-card-btn').addEventListener('click', () => openModal('add-card-modal'));
+            $('card-form').addEventListener('submit', handleCardFormSubmit);
+            $('add-goal-btn').addEventListener('click', () => openModal('add-goal-modal'));
+            $('goal-form').addEventListener('submit', handleGoalFormSubmit);
+            $('add-asset-btn').addEventListener('click', () => openModal('add-asset-modal'));
+            $('asset-form').addEventListener('submit', handleAssetFormSubmit);
+            $('save-exchange-rates-btn').addEventListener('click', handleSaveExchangeRates);
+            $('theme-switch').addEventListener('change', (e) => applyTheme(e.target.checked ? 'dark' : 'light'));
+            $('prev-month-btn').addEventListener('click', () => { state.currentCalendarDate.setMonth(state.currentCalendarDate.getMonth() - 1); renderCalendar(); });
+            $('next-month-btn').addEventListener('click', () => { state.currentCalendarDate.setMonth(state.currentCalendarDate.getMonth() + 1); renderCalendar(); });
+            $('report-month').addEventListener('change', generateReport);
+            $('report-year').addEventListener('change', generateReport);
+            $('chart-month').addEventListener('change', renderCharts);
+            $('chart-year').addEventListener('change', renderCharts);
+            window.addEventListener('click', (event) => { if (event.target.classList.contains('modal')) { event.target.style.display = 'none'; } });
+
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
